@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { CompositeScreenProps } from '@react-navigation/native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,6 +26,7 @@ type Props = CompositeScreenProps<
 
 export default function ListScreen({ navigation }: Props) {
   const [people, setPeople] = useState<GhibliPerson[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     const loadPeople = async () => {
@@ -33,12 +41,45 @@ export default function ListScreen({ navigation }: Props) {
     loadPeople();
   }, []);
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredPeople = people.filter((person) =>
+    person.name.toLowerCase().includes(normalizedQuery)
+  );
+
   return (
     <View style={styles.container}>
+      <View style={styles.searchContainer}>
+        <Ionicons
+          name="search-outline"
+          size={20}
+          color={COLORS.textSecondary}
+          style={styles.searchIcon}
+        />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Karakter ara..."
+          placeholderTextColor={COLORS.textSecondary}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+      </View>
+
       <FlatList
-        data={people}
+        data={filteredPeople}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={
+          normalizedQuery.length > 0 ? (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>
+                Aramanızla eşleşen karakter bulunamadı.
+              </Text>
+            </View>
+          ) : undefined
+        }
         renderItem={({ item }) => (
           <Pressable
             style={({ pressed }) => [
@@ -65,10 +106,40 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.md,
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+  },
+  searchIcon: {
+    marginRight: SPACING.sm,
+  },
+  searchInput: {
+    flex: 1,
+    height: 44,
+    fontSize: 15,
+    color: COLORS.text,
+  },
   listContent: {
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.lg,
+    paddingTop: SPACING.sm,
     paddingBottom: SPACING.xl,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    paddingVertical: SPACING.xl,
+  },
+  emptyText: {
+    fontSize: 15,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
   },
   card: {
     flexDirection: 'row',
