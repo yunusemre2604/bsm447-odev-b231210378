@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -27,19 +28,53 @@ type Props = CompositeScreenProps<
 export default function ListScreen({ navigation }: Props) {
   const [people, setPeople] = useState<GhibliPerson[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadPeople = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const data = await fetchPeople();
+      setPeople(data);
+    } catch {
+      setError(
+        'Veriler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const loadPeople = async () => {
-      try {
-        const data = await fetchPeople();
-        setPeople(data);
-      } catch (err) {
-        console.error('Karakter verisi alınırken hata oluştu:', err);
-      }
-    };
-
     loadPeople();
   }, []);
+
+  if (loading) {
+    return (
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+        <Text style={styles.loadingText}>Karakterler yükleniyor...</Text>
+      </View>
+    );
+  }
+
+  if (error !== null) {
+    return (
+      <View style={styles.centerContainer}>
+        <Ionicons
+          name="cloud-offline-outline"
+          size={48}
+          color={COLORS.error}
+        />
+        <Text style={styles.errorText}>{error}</Text>
+        <Pressable style={styles.retryButton} onPress={loadPeople}>
+          <Text style={styles.retryButtonText}>Tekrar dene</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredPeople = people.filter((person) =>
@@ -105,6 +140,37 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
+  },
+  centerContainer: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: SPACING.xl,
+  },
+  loadingText: {
+    marginTop: SPACING.md,
+    fontSize: 15,
+    color: COLORS.textSecondary,
+  },
+  errorText: {
+    marginTop: SPACING.md,
+    marginBottom: SPACING.lg,
+    fontSize: 15,
+    color: COLORS.text,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  retryButton: {
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.md,
+    borderRadius: RADIUS.md,
+  },
+  retryButtonText: {
+    color: COLORS.white,
+    fontSize: 15,
+    fontWeight: '600',
   },
   searchContainer: {
     flexDirection: 'row',
