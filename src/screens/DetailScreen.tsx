@@ -1,21 +1,50 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { COLORS, SPACING } from '../constants/theme';
+import { COLORS, RADIUS, SPACING } from '../constants/theme';
 import { RootStackParamList } from '../types/ghibli';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Detay'>;
 
+function formatField(value?: string): string {
+  const trimmed = value?.trim();
+  if (
+    !trimmed ||
+    trimmed.toUpperCase() === 'NA' ||
+    trimmed.toLowerCase() === 'unknown'
+  ) {
+    return 'Bilinmiyor';
+  }
+  return trimmed;
+}
+
 export default function DetailScreen({ route }: Props) {
-  const personName = route.params?.person?.name ?? 'Karakter Detayı';
+  const { person } = route.params;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{personName}</Text>
-      <Text style={styles.subtitle}>
-        Karakter ayrıntıları burada görüntülenecek.
-      </Text>
-    </View>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+    >
+      <View style={styles.card}>
+        <Text style={styles.name}>{person.name}</Text>
+
+        <View style={styles.row}>
+          <Text style={styles.label}>Cinsiyet</Text>
+          <Text style={styles.value}>{formatField(person.gender)}</Text>
+        </View>
+
+        <View style={styles.row}>
+          <Text style={styles.label}>Yaş</Text>
+          <Text style={styles.value}>{formatField(person.age)}</Text>
+        </View>
+
+        <View style={styles.row}>
+          <Text style={styles.label}>Göz Rengi</Text>
+          <Text style={styles.value}>{formatField(person.eye_color)}</Text>
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
@@ -23,19 +52,41 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: SPACING.xl,
   },
-  title: {
-    fontSize: 22,
+  content: {
+    padding: SPACING.lg,
+    paddingBottom: SPACING.xl,
+  },
+  card: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: SPACING.lg,
+    marginBottom: SPACING.lg,
+  },
+  name: {
+    fontSize: 24,
     fontWeight: '700',
     color: COLORS.text,
-    marginBottom: SPACING.sm,
+    marginBottom: SPACING.md,
   },
-  subtitle: {
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: SPACING.md,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  label: {
     fontSize: 15,
+    fontWeight: '600',
     color: COLORS.textSecondary,
-    textAlign: 'center',
+  },
+  value: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: COLORS.text,
   },
 });
