@@ -7,9 +7,16 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS, SPACING } from '../constants/theme';
 import { fetchFilmByUrl } from '../services/ghibliApi';
+import {
+  isPersonSaved,
+  removePerson,
+  savePerson,
+} from '../storage/savedPeopleStorage';
 import { GhibliFilm, RootStackParamList } from '../types/ghibli';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Detay'>;
@@ -33,6 +40,7 @@ export default function DetailScreen({ route }: Props) {
   const [film, setFilm] = useState<GhibliFilm | null>(null);
   const [filmLoading, setFilmLoading] = useState(firstFilmUrl !== null);
   const [filmError, setFilmError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -72,6 +80,32 @@ export default function DetailScreen({ route }: Props) {
   useEffect(() => {
     loadFirstFilm();
   }, [loadFirstFilm]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+
+      isPersonSaved(person.id).then((result) => {
+        if (active) {
+          setSaved(result);
+        }
+      });
+
+      return () => {
+        active = false;
+      };
+    }, [person.id])
+  );
+
+  const handleToggleSave = async () => {
+    if (saved) {
+      await removePerson(person.id);
+      setSaved(false);
+    } else {
+      await savePerson(person);
+      setSaved(true);
+    }
+  };
 
   return (
     <ScrollView
@@ -120,6 +154,25 @@ export default function DetailScreen({ route }: Props) {
           </Text>
         )}
       </View>
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.actionButton,
+          saved ? styles.removeButton : styles.saveButton,
+          pressed && styles.buttonPressed,
+        ]}
+        onPress={handleToggleSave}
+      >
+        <Ionicons
+          name={saved ? 'bookmark' : 'bookmark-outline'}
+          size={20}
+          color={COLORS.white}
+          style={styles.actionIcon}
+        />
+        <Text style={styles.actionButtonText}>
+          {saved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -203,5 +256,30 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: COLORS.primary,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: SPACING.lg,
+    paddingHorizontal: SPACING.xl,
+    borderRadius: RADIUS.md,
+  },
+  saveButton: {
+    backgroundColor: COLORS.primary,
+  },
+  removeButton: {
+    backgroundColor: COLORS.error,
+  },
+  buttonPressed: {
+    opacity: 0.85,
+  },
+  actionIcon: {
+    marginRight: SPACING.sm,
+  },
+  actionButtonText: {
+    color: COLORS.white,
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
