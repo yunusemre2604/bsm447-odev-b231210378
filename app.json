@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "bsm447-odev-b231210378",
-    "slug": "bsm447-odev-b231210378",
+    "name": "Ghibli Karakterleri",
+    "slug": "ghibli-karakterleri-b231210378",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,8 +10,9 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.b231210378.ghiblikarakterleri",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2D6A4F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -23,7 +24,16 @@
     },
     "plugins": [
       "expo-font",
-      "expo-splash-screen"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#2D6A4F"
+        }
+      ],
+      "expo-status-bar"
     ]
   }
 }
